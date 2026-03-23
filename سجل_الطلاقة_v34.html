@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سجل الطلاقة القرائية</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script type="application/json" id="app-data">{"records":[],"groups":[],"goal":"60"}</script>
+<style>
+:root{
+  --teal:#2a9d8f;--teal-l:#e8f7f5;--teal-m:#b2deda;
+  --red:#e76f51;--green:#43aa8b;--amber:#f4a261;
+  --bg:#f4f7f6;--white:#fff;--border:#dde8e6;
+  --text:#264653;--muted:#6b8c87;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);padding:14px}
+.wrap{max-width:980px;margin:0 auto}
+
+/* HEADER */
+.hdr{text-align:center;padding:18px 0 14px}
+.hdr-icon{width:50px;height:50px;background:linear-gradient(135deg,var(--teal),#1a7a6e);
+  border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;margin:0 auto 10px;box-shadow:0 4px 14px rgba(42,157,143,.25)}
+.hdr h1{font-family:'Amiri',serif;font-size:1.75rem;font-weight:700}
+.hdr p{color:var(--muted);font-size:.86rem;margin-top:4px}
+.hdr-sub{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:white;
+  border:1px solid var(--border);border-radius:30px;padding:5px 16px;font-size:.79rem;color:var(--muted)}
+.hdr-sub strong{color:var(--teal)}
+
+/* SAVE BAR */
+.save-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 16px;background:linear-gradient(135deg,var(--teal-l),#fffdf4);
+  border:1.5px solid var(--teal-m);border-radius:12px;margin-bottom:14px}
+.save-btn{padding:8px 18px;border:none;border-radius:8px;background:var(--teal);color:white;
+  font-family:'Cairo',sans-serif;font-weight:800;font-size:.88rem;cursor:pointer}
+.save-btn:hover{filter:brightness(1.08)}
+#bk-info{font-size:.78rem;color:var(--muted)}
+.save-note{font-size:.74rem;color:var(--red);font-weight:700}
+
+/* TABS */
+.tabs{display:flex;background:white;border:1px solid var(--border);border-radius:12px;
+  padding:4px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.tab{flex:1;padding:10px;border:none;border-radius:9px;background:transparent;
+  color:var(--muted);font-family:'Cairo',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;transition:all .2s}
+.tab.active{background:var(--teal);color:white}
+.panel{display:none}.panel.active{display:block}
+
+/* CARD */
+.card{background:white;border:1px solid var(--border);border-radius:13px;
+  padding:16px 18px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.card-title{font-size:.9rem;font-weight:800;color:var(--teal);margin-bottom:11px;
+  padding-bottom:8px;border-bottom:1px solid var(--teal-l)}
+
+/* INPUTS */
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.fg{display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}
+.lbl{font-size:.79rem;font-weight:700;color:var(--muted)}
+.inp{padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;
+  font-family:'Cairo',sans-serif;font-size:.9rem;color:var(--text);background:var(--bg);
+  outline:none;transition:border-color .2s;direction:rtl;width:100%}
+.inp:focus{border-color:var(--teal);background:white}
+textarea.inp{height:78px;resize:vertical}
+
+/* GOAL */
+.goal-strip{background:var(--teal-l);border:1px solid var(--teal-m);border-radius:10px;
+  padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin-bottom:12px;font-size:.88rem;font-weight:700;color:var(--teal)}
+.goal-inp{padding:6px 10px;border:1.5px solid var(--teal-m);border-radius:7px;
+  font-family:'Cairo',sans-serif;font-size:.92rem;font-weight:900;color:var(--teal);
+  background:white;outline:none;width:70px;text-align:center}
+
+/* BUTTONS */
+.btn{padding:9px 18px;border:none;border-radius:9px;font-family:'Cairo',sans-serif;
+  font-weight:800;font-size:.88rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .18s}
+.btn-teal{background:var(--teal);color:white}.btn-teal:hover{filter:brightness(1.08)}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--muted)}
+.btn-outline:hover{border-color:var(--teal);color:var(--teal)}
+.btn-full{width:100%;justify-content:center;padding:11px;font-size:.92rem}
+
+/* SAVE RECORD BUTTON */
+.big-save{width:100%;padding:14px;background:var(--teal);color:white;border:none;
+  border-radius:11px;font-family:'Cairo',sans-serif;font-weight:900;font-size:1rem;
+  cursor:pointer;margin-bottom:13px;display:flex;align-items:center;justify-content:center;gap:7px}
+.big-save:hover{filter:brightness(1.09);transform:translateY(-1px)}
+
+/* TIMER */
+.timer-card{background:white;border:2px solid var(--border);border-radius:13px;
+  padding:15px 18px;margin-bottom:12px;transition:border-color .3s}
+.timer-card.running{border-color:var(--teal)}
+.timer-card.done{border-color:var(--green);background:#f0fdf4}
+.tbar-wrap{height:5px;background:#e8f0ee;border-radius:3px;margin-bottom:10px;overflow:hidden}
+.tbar{height:100%;border-radius:3px;background:var(--teal);transition:width 1s linear;width:0}
+.tbody{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.tcirc{position:relative;flex-shrink:0}
+.tsvg{width:88px;height:88px;transform:rotate(-90deg)}
+.ttrack{fill:none;stroke:#e8f0ee;stroke-width:8}
+.tprog{fill:none;stroke:var(--teal);stroke-width:8;stroke-linecap:round;
+  stroke-dasharray:251.2;stroke-dashoffset:251.2;transition:stroke-dashoffset 1s linear,stroke .3s}
+.tnum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:1.55rem;font-weight:900;color:var(--text)}
+.tinfo{font-size:.82rem;color:var(--muted);background:var(--bg);border-radius:8px;
+  padding:8px 12px;line-height:1.7;flex:1;min-width:160px}
+.tbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+
+/* QUICK STATS */
+.qstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:540px){.qstats{grid-template-columns:repeat(2,1fr)}}
+.qs{background:white;border:1px solid var(--border);border-radius:11px;
+  padding:12px 8px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+.qs-v{font-size:1.55rem;font-weight:900;color:var(--teal)}
+.qs-l{font-size:.71rem;color:var(--muted);margin-top:2px}
+
+/* TEXT DISPLAY */
+.text-display{background:#fffdf4;border:1px solid #ede7c5;border-radius:11px;
+  padding:18px 14px;min-height:100px;text-align:center;
+  font-family:'Amiri',serif;font-size:1.5rem;line-height:2.3;direction:rtl}
+.word{display:inline-block;margin:2px 5px;padding:2px 7px;border-radius:6px;
+  cursor:pointer;transition:all .14s;border:1.5px solid transparent}
+.word:hover:not(.err){background:var(--teal-l);border-color:var(--teal-m)}
+.word.err{text-decoration:line-through;color:var(--red);background:#fdecea;border-color:#f5b8b0;font-weight:bold}
+.hint-bar{font-size:.77rem;background:#fdecea;color:var(--red);font-weight:700;
+  padding:6px 12px;border-radius:7px;text-align:center;margin-bottom:8px}
+
+/* ══ STUDENTS PANEL ══ */
+.st-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:540px){.st-stats{grid-template-columns:repeat(2,1fr)}}
+.sst{background:white;border:1px solid var(--border);border-radius:11px;
+  padding:12px 8px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+.sst-v{font-size:1.55rem;font-weight:900;color:var(--teal)}
+.sst-l{font-size:.71rem;color:var(--muted);margin-top:2px}
+
+/* GROUP FILTER BAR */
+.grp-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:white;
+  border:1px solid var(--border);border-radius:11px;padding:10px 14px;margin-bottom:10px}
+.grp-bar-lbl{font-size:.8rem;font-weight:800;color:var(--muted);white-space:nowrap}
+.grp-tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.grp-btn{padding:5px 14px;border-radius:20px;border:1.5px solid var(--border);
+  background:var(--bg);color:var(--muted);font-family:'Cairo',sans-serif;
+  font-weight:700;font-size:.8rem;cursor:pointer;transition:all .17s}
+.grp-btn:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-l)}
+.grp-btn.active{background:var(--teal);color:white;border-color:var(--teal)}
+.grp-btn.all-btn{background:#264653;color:white;border-color:#264653}
+.grp-btn.all-btn.active{background:#264653}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:white;
+  border:1px solid var(--border);border-radius:11px;padding:10px 14px;margin-bottom:14px}
+.tb{padding:9px 18px;border:none;border-radius:9px;font-family:'Cairo',sans-serif;
+  font-weight:800;font-size:.88rem;cursor:pointer;color:white;display:inline-flex;align-items:center;gap:5px}
+.tb-red   {background:#e76f51}
+.tb-amber {background:#f4a261}
+.tb-green {background:#43aa8b}
+.tb-search{flex:1;min-width:160px;padding:9px 14px;border:1.5px solid var(--border);
+  border-radius:9px;font-family:'Cairo',sans-serif;font-size:.9rem;outline:none;
+  direction:rtl;background:var(--bg)}
+.tb-search:focus{border-color:var(--teal);background:white}
+
+/* GROUP SECTION */
+.gsec{margin-bottom:18px;border-radius:12px;overflow:hidden;
+  border:1px solid #dde3ec;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.gsec-hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:8px;padding:11px 16px;background:#f8fafc;border-bottom:1px solid #dde3ec}
+.gsec-name{font-size:.95rem;font-weight:900;color:var(--teal);display:flex;align-items:center;gap:7px}
+.gsec-sub{font-size:.77rem;font-weight:400;color:var(--muted)}
+.gsec-info{display:flex;gap:10px;align-items:center;font-size:.82rem;color:var(--muted);flex-wrap:wrap}
+.bdg-pass{background:#f0fdf4;color:#16a34a;border:1px solid #86efac;
+  border-radius:20px;padding:2px 10px;font-weight:700;font-size:.79rem}
+.gsec-acts{display:flex;gap:6px}
+.btn-prn{padding:5px 12px;border-radius:7px;border:1.5px solid var(--amber);
+  background:#fffbeb;color:var(--amber);font-family:'Cairo',sans-serif;
+  font-weight:700;font-size:.79rem;cursor:pointer;white-space:nowrap}
+.btn-prn:hover{background:var(--amber);color:white}
+.btn-del-g{padding:5px 10px;border-radius:7px;border:1.5px solid var(--red);
+  background:#fef2f2;color:var(--red);font-family:'Cairo',sans-serif;
+  font-weight:700;font-size:.79rem;cursor:pointer;white-space:nowrap}
+.btn-del-g:hover{background:var(--red);color:white}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+.rtbl{width:100%;border-collapse:collapse;font-size:.87rem;min-width:700px}
+.rtbl thead th{background:#eef1f6;padding:8px 10px;text-align:center;
+  font-weight:700;color:#6b7a99;border-bottom:2px solid #dde3ec;white-space:nowrap}
+.rtbl thead th.tl{text-align:right}
+.rtbl tbody td{padding:8px 10px;border-bottom:1px solid #eef1f6;
+  text-align:center;vertical-align:middle}
+.rtbl tbody td.tl{text-align:right;font-weight:700}
+.rtbl tbody tr:nth-child(even) td{background:#f9fafb}
+.rtbl tbody tr:hover td{background:#e8f7f5 !important}
+.gsec-ft{background:#f9fafb;border-top:1px solid #dde3ec;padding:7px 16px;
+  font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+
+/* LEVEL BADGES */
+.lv{display:inline-block;padding:.2rem .75rem;border-radius:20px;font-weight:700;font-size:.79rem;white-space:nowrap}
+.lv-exc {background:#f0fdf4;color:#16a34a}
+.lv-good{background:#eff4ff;color:#2563eb}
+.lv-avg {background:#fffbeb;color:#d97706}
+.lv-weak{background:#fef2f2;color:#dc2626}
+
+.stg-pill{display:inline-block;padding:.14rem .55rem;border-radius:11px;
+  font-size:.76rem;font-weight:700;background:#f5f3ff;color:#7c3aed;border:1px solid #c4b5fd}
+.del-btn{width:26px;height:26px;border-radius:6px;border:none;cursor:pointer;
+  background:none;color:#9ca3af;font-size:.9rem;display:inline-flex;align-items:center;justify-content:center}
+.del-btn:hover{background:#fef2f2;color:#dc2626}
+
+/* EMPTY */
+.empty{text-align:center;padding:3rem 1rem;color:var(--muted);background:white;
+  border-radius:12px;border:1.5px dashed var(--border)}
+.empty-icon{font-size:2.8rem;margin-bottom:.6rem}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--teal);color:white;padding:10px 22px;border-radius:10px;font-weight:700;
+  font-size:.9rem;box-shadow:0 6px 20px rgba(0,0,0,.15);z-index:999;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* PRINT */
+@media print{
+  .no-print{display:none!important}
+  body{padding:0;background:white}
+  .pg-break{page-break-before:always;padding-top:14px}
+  @page{margin:10mm 8mm;size:A4}
+}
+
+/* IMPORT BOX */
+.import-box{background:#f0fdf4;border:1.5px dashed #86efac;border-radius:10px;padding:10px 14px;margin-bottom:4px}
+.import-btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;background:var(--green);
+  color:white;border-radius:9px;font-family:'Cairo',sans-serif;font-weight:800;font-size:.86rem;cursor:pointer;white-space:nowrap}
+.import-btn:hover{filter:brightness(1.08)}
+.name-chip{display:inline-flex;align-items:center;padding:4px 12px;border-radius:20px;
+  font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;
+  border:1.5px solid var(--border);background:var(--bg);color:var(--text);transition:all .15s;user-select:none}
+.name-chip:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-l)}
+.name-chip.done{background:var(--teal-l);border-color:var(--teal-m);color:var(--teal)}
+.name-chip.selected{background:var(--teal);border-color:var(--teal);color:white}
+
+/* أزرار اختيار الفوج السريع */
+.grp-sel-btn{padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);
+  background:var(--bg);color:var(--muted);font-family:'Cairo',sans-serif;
+  font-weight:700;font-size:.82rem;cursor:pointer;transition:all .17s;white-space:nowrap}
+.grp-sel-btn:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-l)}
+.grp-sel-btn.active{background:var(--teal);color:white;border-color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="hdr no-print">
+  <div class="hdr-icon">📖</div>
+  <h1>سجل الطلاقة القرائية</h1>
+  <p>تتبع معدلات القراءة — المرحلة · التاريخ · النص · المدة · الكلمات الصحيحة · المعدل</p>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px">
+    <div class="hdr-sub">
+      <span>🏫</span>
+      <span>أكاديمية جهة مراكش آسفي — <strong>مديرية إقليم اليوسفية</strong></span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <div class="hdr-sub">
+        <span>🏫</span>
+        <span>مدرسة: <strong>طه حسين</strong></span>
+      </div>
+      <div class="hdr-sub">
+        <span>👨‍🏫</span>
+        <span>الأستاذ: <strong>عبد اللطيف بلكاني</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SAVE BAR -->
+<div class="save-bar no-print">
+  <span style="font-size:.85rem;font-weight:800;color:var(--teal)">💾 الحفظ الدائم:</span>
+  <button class="save-btn" onclick="saveFileNow()">💾 حفظ الملف مع البيانات</button>
+  <label class="save-btn" style="background:var(--amber);cursor:pointer;display:inline-flex;align-items:center;gap:5px">
+    📂 استيراد من نسخة قديمة
+    <input type="file" id="import-old-file" accept=".html" style="display:none" onchange="importFromOldFile(event)">
+  </label>
+  <span id="bk-info"></span>
+  <span class="save-note">⚠️ اضغط "حفظ" بعد كل جلسة واستبدل الملف القديم بالجديد</span>
+</div>
+
+<!-- TABS -->
+<div class="tabs no-print">
+  <button class="tab active" id="tab-eval" onclick="switchTab('eval',this)">📝 جلسة القراءة</button>
+  <button class="tab"        id="tab-stu"  onclick="switchTab('students',this)">👥 سجل المتعلمين</button>
+</div>
+
+<!-- ══ EVAL PANEL ══ -->
+<div class="panel active" id="panel-eval">
+
+  <div class="card">
+    <div class="card-title">🎓 بيانات المتعلم</div>
+
+    <!-- زر جلب اللائحة -->
+    <div class="import-box">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <label class="import-btn">
+          📥 تحميل لائحة الفوج (Excel)
+          <input type="file" id="excel-file" accept=".xlsx,.xls" style="display:none" onchange="loadExcel(event)">
+        </label>
+        <span style="font-size:.76rem;color:var(--muted)">يقرأ أسماء المتعلمين من العمود D بدءاً من السطر 18</span>
+        <span id="excel-badge" style="display:none;font-size:.77rem;background:var(--teal-l);color:var(--teal);
+          border:1px solid var(--teal-m);padding:3px 10px;border-radius:12px;font-weight:700"></span>
+      </div>
+      <!-- شبكة الأسماء -->
+      <div id="name-grid" style="display:none;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px"></div>
+      <div id="grid-stats" style="font-size:.78rem;color:var(--muted);margin-top:6px;display:none"></div>
+    </div>
+
+    <div class="row" style="margin-top:10px">
+      <div class="fg">
+        <span class="lbl">👥 الفوج / القسم</span>
+        <input class="inp" id="eval-group" type="text" placeholder="مثال: الفوج الأول — 4أ" list="grp-dl" oninput="onGroupInputChange()" onchange="onGroupInputChange()">
+        <datalist id="grp-dl"></datalist>
+        <div id="grp-btns-eval" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px"></div>
+      </div>
+      <div class="fg">
+        <span class="lbl">الاسم الكامل</span>
+        <input class="inp" id="student-name" type="text" placeholder="اكتب أو اختر من الشبكة أعلاه...">
+      </div>
+      <div class="fg" style="max-width:155px">
+        <span class="lbl">المرحلة</span>
+        <select class="inp" id="student-stage">
+          <option>الأولى</option><option>الثانية</option><option>الثالثة</option>
+          <option>الرابعة</option><option>الخامسة</option>
+        </select>
+      </div>
+      <div class="fg" style="max-width:155px">
+        <span class="lbl">تاريخ القراءة</span>
+        <input class="inp" id="student-date" type="date">
+      </div>
+    </div>
+  </div>
+
+  <div class="goal-strip">
+    <span>🎯 الهدف: قراءة</span>
+    <input class="goal-inp" type="number" id="goal-input" value="60" min="1" max="500">
+    <span>كلمة صحيحة في الدقيقة</span>
+  </div>
+
+  <div class="card">
+    <div class="card-title">✍️ نص القراءة</div>
+    <textarea class="inp" id="raw-input" placeholder="أدخل نص القراءة هنا..."></textarea>
+    <button class="btn btn-teal btn-full" style="margin-top:10px" onclick="buildText()">📄 تحديث النص</button>
+  </div>
+
+  <div class="timer-card" id="timer-card">
+    <div class="tbar-wrap"><div class="tbar" id="tbar"></div></div>
+    <div class="tbody">
+      <div class="tcirc">
+        <svg class="tsvg" viewBox="0 0 90 90">
+          <circle class="ttrack" cx="45" cy="45" r="40"/>
+          <circle class="tprog"  id="tprog" cx="45" cy="45" r="40"/>
+        </svg>
+        <div class="tnum" id="tnum">00:00</div>
+      </div>
+      <div style="flex:1;min-width:160px">
+        <div class="tinfo" id="tinfo">اضغط <strong>ابدأ</strong> عند شروع المتعلم في القراءة</div>
+        <div class="tbtns">
+          <button class="btn btn-teal"   id="btn-start" onclick="timerStart()">▶ ابدأ</button>
+          <button class="btn" id="btn-stop" style="background:var(--amber);color:white;display:none" onclick="timerStop()">⏹ إيقاف</button>
+          <button class="btn btn-outline" onclick="timerReset()">↺ إعادة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qstats">
+    <div class="qs"><div class="qs-v" id="q-total">0</div><div class="qs-l">إجمالي الكلمات</div></div>
+    <div class="qs"><div class="qs-v" id="q-correct">0</div><div class="qs-l">الكلمات الصحيحة</div></div>
+    <div class="qs"><div class="qs-v" id="q-time">—</div><div class="qs-l">المدة (دقيقة)</div></div>
+    <div class="qs" style="border-color:var(--teal-m)">
+      <div class="qs-v" id="q-rate" style="color:var(--teal)">—</div>
+      <div class="qs-l">المعدل (ك/د)</div>
+    </div>
+  </div>
+
+  <button class="big-save" onclick="saveRecord()">💾 حفظ النتيجة في السجل</button>
+
+  <div class="card">
+    <div class="card-title">📖 نص القراءة — انقر الكلمة الخاطئة لتشطيبها</div>
+    <div class="hint-bar">✏️ انقر على أي كلمة خاطئة لتشطيبها وإحصائها تلقائياً</div>
+    <div id="text-area" class="text-display">
+      <span style="color:#bbb;font-family:'Cairo',sans-serif;font-size:1rem">
+        أدخل النص أعلاه ثم اضغط "تحديث النص"
+      </span>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+      <button class="btn btn-outline" onclick="clearErrors()">🧹 مسح الأخطاء</button>
+    </div>
+  </div>
+
+</div><!-- /panel-eval -->
+
+<!-- ══ STUDENTS PANEL ══ -->
+<div class="panel" id="panel-students">
+
+  <div class="st-stats">
+    <div class="sst"><div class="sst-v" id="s-total">0</div><div class="sst-l">إجمالي الجلسات</div></div>
+    <div class="sst"><div class="sst-v" id="s-avg">—</div><div class="sst-l">متوسط المعدل (ك/د)</div></div>
+    <div class="sst"><div class="sst-v" id="s-best">—</div><div class="sst-l">أعلى معدل</div></div>
+    <div class="sst"><div class="sst-v" id="s-pass">0</div><div class="sst-l">بلغوا الهدف ✅</div></div>
+  </div>
+
+  <div class="grp-bar">
+    <span class="grp-bar-lbl">👥 الأفواج:</span>
+    <div class="grp-tabs" id="grp-tabs">
+      <button class="grp-btn all-btn active" onclick="filterGrp('__all__',this)">الكل (0)</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="tb tb-red"   onclick="clearAll()">🗑️ مسح الكل</button>
+    <button class="tb tb-amber" onclick="printAll()">🖨️ طباعة الكل</button>
+    <button class="tb tb-green" onclick="exportXLS()">📊 Excel</button>
+    <input  class="tb-search" id="search" type="text" placeholder="🔍 بحث بالاسم..." oninput="renderTable()">
+  </div>
+
+  <div id="tbl-container"></div>
+
+  <div class="empty" id="empty-state">
+    <div class="empty-icon">📋</div>
+    <p style="font-weight:700;margin-bottom:4px">لا توجد نتائج بعد</p>
+    <p style="font-size:.84rem">أضف جلسة قراءة من التبويب الأول ثم اضغط "💾 حفظ النتيجة"</p>
+  </div>
+
+</div><!-- /panel-students -->
+
+</div><!-- /wrap -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+// البيانات المضمّنة
+// ══════════════════════════════════════
+// ══ نظام التخزين: localStorage أولاً، app-data احتياطياً ══
+const LS_KEY = 'fluency_app_data';
+
+function loadData(){
+  // 1. حاول localStorage أولاً
+  try{
+    const ls = localStorage.getItem(LS_KEY);
+    if(ls){
+      const d = JSON.parse(ls);
+      if(d && (d.records||d.groups)) return d;
+    }
+  }catch(e){}
+  // 2. احتياطياً: app-data tag (للملفات المحفوظة قديماً)
+  try{
+    const el = document.getElementById('app-data');
+    if(el && el.textContent.trim().length > 2){
+      const d = JSON.parse(el.textContent);
+      if(d && (d.records||d.groups)){
+        // انقل البيانات إلى localStorage فوراً
+        localStorage.setItem(LS_KEY, JSON.stringify(d));
+        return d;
+      }
+    }
+  }catch(e){}
+  return {};
+}
+
+function persistData(){
+  const data = {
+    records,
+    groups,
+    goal: document.getElementById('goal-input')?.value || '60'
+  };
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(data)); }catch(e){}
+}
+
+const _INIT = loadData();
+let records   = JSON.parse(JSON.stringify(_INIT.records || []));
+let groups    = JSON.parse(JSON.stringify(_INIT.groups  || []));
+let activeGrp = '__all__';
+
+// ── INIT ──
+window.addEventListener('load', () => {
+  document.getElementById('student-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('goal-input').value   = _INIT.goal || '60';
+  rebuildGrpDl();
+  // إظهار أزرار الأفواج المحفوظة فوراً
+  setTimeout(rebuildGrpDl, 50);
+  renderGrpTabs();
+  renderTable();
+  updateBkInfo();
+  // استعادة أسماء كل الأفواج المحفوظة — عرض الأول تلقائياً
+  const grpsWithNames = groups.filter(g=>g.names&&g.names.length);
+  if(grpsWithNames.length){
+    // عرض شارات كل الأفواج
+    updateAllBadges();
+    // تحميل الفوج الأول تلقائياً
+    const firstGrp = grpsWithNames[0];
+    importedNames = firstGrp.names;
+    document.getElementById('eval-group').value = firstGrp.name;
+    buildNameGrid();
+  }
+});
+
+// ── SAVE FILE ──
+function saveFileNow(){
+  const goal = document.getElementById('goal-input').value || '60';
+  const data = JSON.stringify({records, groups, goal});
+
+  // نقرأ outerHTML أولاً بدون تعديل DOM
+  let html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+  // نستبدل محتوى app-data بـ regex مباشرة على النص
+  // هذا يتجنب أي encoding من المتصفح
+  html = html.replace(
+    /(<script[^>]+id="app-data"[^>]*>)([\s\S]*?)(<\/script>)/,
+    function(_, open, _old, close){ return open + data + close; }
+  );
+
+  // تحقق أن الاستبدال نجح
+  if(!html.includes(data.substring(0,30))){
+    toast('⚠️ خطأ في الحفظ — حاول مرة أخرى','var(--red)');
+    return;
+  }
+
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  a.download = 'سجل_الطلاقة.html';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+  toast('💾 تم حفظ الملف — افتحه من مجلد التنزيلات');
+  updateBkInfo();
+}
+
+function updateBkInfo(){
+  const el = document.getElementById('bk-info');
+  if(el) el.textContent = records.length ? '📊 '+records.length+' سجل' : '';
+}
+
+// ── TABS ──
+function switchTab(tab, btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-'+tab).classList.add('active');
+  if(tab==='students'){ renderGrpTabs(); renderTable(); }
+}
+
+// ── TOAST ──
+function toast(msg, bg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.background=bg||'var(--teal)';
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ══════════════════════════════════════
+// TIMER
+// ══════════════════════════════════════
+let tEl=0, tRun=false, tStop=false, tInt=null;
+const CIRC=251.2;
+
+function timerStart(){
+  if(tRun) return;
+  tRun=true; tStop=false;
+  document.getElementById('btn-start').style.display='none';
+  document.getElementById('btn-stop').style.display='inline-flex';
+  document.getElementById('timer-card').classList.add('running');
+  document.getElementById('tinfo').innerHTML='<strong style="color:var(--teal)">⏱ تجري القراءة...</strong>';
+  tInt=setInterval(()=>{ tEl++; tickTimer(); updateQStats(); },1000);
+}
+function timerStop(){
+  if(!tRun) return;
+  clearInterval(tInt); tRun=false; tStop=true;
+  document.getElementById('btn-stop').style.display='none';
+  document.getElementById('btn-start').style.display='none';
+  document.getElementById('timer-card').classList.remove('running');
+  document.getElementById('timer-card').classList.add('done');
+  const r=calcRate();
+  document.getElementById('tinfo').innerHTML=
+    '✅ <strong>انتهت القراءة</strong> — المدة: <strong>'+fmt(tEl)+'</strong> | المعدل: <strong style="color:var(--teal)">'+r+' ك/د</strong>';
+  updateQStats();
+}
+function timerReset(){
+  clearInterval(tInt); tRun=false; tStop=false; tEl=0;
+  document.getElementById('btn-start').style.display='inline-flex';
+  document.getElementById('btn-stop').style.display='none';
+  document.getElementById('timer-card').classList.remove('running','done');
+  document.getElementById('tinfo').textContent='اضغط ابدأ عند شروع المتعلم في القراءة';
+  tickTimer(); updateQStats();
+}
+function tickTimer(){
+  const frac=(tEl%60)/60;
+  const col=tEl<60?'var(--teal)':tEl<120?'var(--amber)':'var(--red)';
+  const p=document.getElementById('tprog');
+  p.style.strokeDashoffset=CIRC*(1-frac);
+  p.style.stroke=col;
+  document.getElementById('tbar').style.width=(frac*100)+'%';
+  document.getElementById('tbar').style.background=col;
+  document.getElementById('tnum').textContent=fmt(tEl);
+}
+function fmt(s){ return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+
+// ══════════════════════════════════════
+// TEXT
+// ══════════════════════════════════════
+function buildText(){
+  const raw=document.getElementById('raw-input').value.trim();
+  if(!raw){ toast('أدخل نصاً أولاً ⚠️','var(--amber)'); return; }
+  timerReset();
+  const area=document.getElementById('text-area');
+  area.innerHTML='';
+  raw.split(/\s+/).forEach(w=>{
+    const s=document.createElement('span');
+    s.className='word'; s.textContent=w;
+    s.onclick=()=>{ s.classList.toggle('err'); updateQStats(); };
+    area.appendChild(s);
+  });
+  updateQStats();
+}
+function clearErrors(){ document.querySelectorAll('.word.err').forEach(w=>w.classList.remove('err')); updateQStats(); }
+function updateQStats(){
+  const total   = document.querySelectorAll('.word').length;
+  const errors  = document.querySelectorAll('.word.err').length;
+  const correct = total-errors;
+  const mins    = tEl/60;
+  const rate    = mins>0?Math.round(correct/mins*10)/10:0;
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  set('q-total',   total);
+  set('q-correct', correct);
+  set('q-time',    mins>0?mins.toFixed(2):'—');
+  set('q-rate',    mins>0?rate:'—');
+}
+function calcRate(){
+  const total   = document.querySelectorAll('.word').length;
+  const errors  = document.querySelectorAll('.word.err').length;
+  const correct = total-errors;
+  const mins    = tEl/60;
+  return mins>0?Math.round(correct/mins*10)/10:0;
+}
+
+// ══════════════════════════════════════
+// SAVE RECORD
+// ══════════════════════════════════════
+function saveRecord(){
+  const name = document.getElementById('student-name').value.trim();
+  if(!name){ toast('أدخل اسم المتعلم أولاً ⚠️','var(--amber)'); return; }
+
+  const grpName = (document.getElementById('eval-group').value||'').trim() || 'عام';
+  let grp = groups.find(g=>g.name===grpName);
+  if(!grp){ grp={id:'g_'+Date.now(), name:grpName}; groups.push(grp); }
+
+  const total   = document.querySelectorAll('.word').length;
+  const errors  = document.querySelectorAll('.word.err').length;
+  const correct = total-errors;
+  const mins    = tEl/60;
+  const dur     = Math.round(mins*100)/100;
+  const rate    = mins>0?Math.round(correct/mins*10)/10:0;
+  const goal    = parseInt(document.getElementById('goal-input').value)||60;
+
+  records.push({
+    id:        Date.now(),
+    student:   name,
+    groupId:   grp.id,
+    stage:     document.getElementById('student-stage').value,
+    date:      document.getElementById('student-date').value || new Date().toLocaleDateString('ar-MA'),
+    text:      (document.getElementById('raw-input').value.trim()).substring(0,50),
+    dur, totalWords:total, errors, correct, rate, goal,
+    passed:    rate>=goal
+  });
+
+  rebuildGrpDl();
+  persistData();
+  updateBkInfo();
+  if(importedNames.length) buildNameGrid();
+  toast('✅ تم حفظ '+name+' ('+rate+' ك/د)');
+
+  // انتقل لتبويب السجل فوراً
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-stu').classList.add('active');
+  document.getElementById('panel-students').classList.add('active');
+  renderGrpTabs();
+  renderTable();
+}
+
+function rebuildGrpDl(){
+  const dl=document.getElementById('grp-dl');
+  if(dl) dl.innerHTML=groups.map(g=>`<option value="${g.name}">`).join('');
+  // تحديث أزرار الأفواج في لوحة التقييم
+  const btns = document.getElementById('grp-btns-eval');
+  if(!btns) return;
+  const grpsWithNames = groups.filter(g=>g.names&&g.names.length);
+  if(!grpsWithNames.length){ btns.style.display='none'; return; }
+  btns.style.display='flex';
+  const current = document.getElementById('eval-group').value.trim();
+  btns.innerHTML = grpsWithNames.map(g=>`
+    <button type="button" class="grp-sel-btn${current===g.name?' active':''}"
+      onclick="selectGroup('${g.name.replace(/'/g,"\'")}')">
+      👥 ${g.name}
+      <span style="font-size:.75rem;opacity:.8">(${g.names.length})</span>
+    </button>`).join('');
+}
+
+function selectGroup(name){
+  document.getElementById('eval-group').value = name;
+  onGroupInputChange();
+  // تحديث حالة الأزرار
+  document.querySelectorAll('.grp-sel-btn').forEach(b=>{
+    b.classList.toggle('active', b.textContent.trim().startsWith('👥 '+name));
+  });
+}
+
+function onGroupInputChange(){
+  const gName = document.getElementById('eval-group').value.trim();
+  const grp   = groups.find(g=>g.name===gName);
+  if(grp && grp.names && grp.names.length){
+    importedNames = grp.names;
+    buildNameGrid();
+  } else {
+    importedNames = [];
+    const grid  = document.getElementById('name-grid');
+    const stats = document.getElementById('grid-stats');
+    if(grid)  { grid.innerHTML=''; grid.style.display='none'; }
+    if(stats) stats.style.display='none';
+  }
+  updateAllBadges();
+}
+
+function updateAllBadges(){
+  // عرض شارة واحدة تجمع كل الأفواج المحملة
+  const loaded = groups.filter(g=>g.names&&g.names.length);
+  const badge  = document.getElementById('excel-badge');
+  if(!badge) return;
+  if(loaded.length){
+    badge.textContent = loaded.map(g=>g.name+' ('+g.names.length+')').join(' | ');
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// ══════════════════════════════════════
+// GROUPS & TABLE
+// ══════════════════════════════════════
+function filterGrp(gid, btn){
+  activeGrp=gid;
+  document.querySelectorAll('.grp-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+function renderGrpTabs(){
+  const c=document.getElementById('grp-tabs');
+  if(!c) return;
+  const all=records.length;
+  let h=`<button class="grp-btn all-btn${activeGrp==='__all__'?' active':''}" onclick="filterGrp('__all__',this)">الكل (${all})</button>`;
+  groups.forEach(g=>{
+    const cnt=records.filter(r=>r.groupId===g.id).length;
+    if(!cnt) return;
+    h+=`<button class="grp-btn${activeGrp===g.id?' active':''}" onclick="filterGrp('${g.id}',this)">${g.name} (${cnt})</button>`;
+  });
+  c.innerHTML=h;
+}
+
+function renderTable(){
+  const container  = document.getElementById('tbl-container');
+  const emptyEl    = document.getElementById('empty-state');
+  if(!container) return;
+
+  const q = (document.getElementById('search')?.value||'').toLowerCase().trim();
+
+  // فلترة
+  const filtered = records.filter(r=>{
+    if(q && !(r.student||'').toLowerCase().includes(q)) return false;
+    if(activeGrp!=='__all__' && r.groupId!==activeGrp) return false;
+    return true;
+  });
+
+  // إحصائيات
+  const rates = filtered.map(r=>r.rate).filter(v=>v>0);
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  set('s-total', filtered.length);
+  set('s-avg',   rates.length?(rates.reduce((a,b)=>a+b,0)/rates.length).toFixed(1):'—');
+  set('s-best',  rates.length?Math.max(...rates):'—');
+  set('s-pass',  filtered.filter(r=>r.passed).length);
+
+  if(!filtered.length){
+    container.innerHTML='';
+    if(emptyEl) emptyEl.style.display='block';
+    return;
+  }
+  if(emptyEl) emptyEl.style.display='none';
+
+  // تجميع حسب الفوج
+  const map={};
+  filtered.forEach(r=>{
+    const gid=r.groupId||'__none__';
+    if(!map[gid]) map[gid]={ name:grpName(gid), recs:[] };
+    map[gid].recs.push(r);
+  });
+
+  container.innerHTML = Object.entries(map)
+    .map(([gid,g])=>buildSection(gid, g.name, g.recs))
+    .join('');
+}
+
+function grpName(gid){
+  if(!gid||gid==='__none__') return 'عام';
+  return (groups.find(g=>g.id===gid)||{}).name||'فوج';
+}
+
+function lvlCls(r,goal){
+  if(r>=goal)       return 'lv-exc';
+  if(r>=goal*0.85)  return 'lv-good';
+  if(r>=goal*0.7)   return 'lv-avg';
+  return 'lv-weak';
+}
+function lvlTxt(r,goal){
+  if(r>=goal)       return 'بلغ الهدف ✅';
+  if(r>=goal*0.85)  return 'قريب جدًا';
+  if(r>=goal*0.7)   return 'يحتاج تحسين';
+  return 'يحتاج دعمًا';
+}
+
+function buildSection(gid, gName, recs){
+  const goal   = recs[0].goal||60;
+  const rates  = recs.map(r=>r.rate);
+  const avg    = (rates.reduce((a,b)=>a+b,0)/rates.length).toFixed(1);
+  const passed = recs.filter(r=>r.passed).length;
+
+  const rows = recs.map((r,i)=>`
+    <tr>
+      <td style="color:#9ca3af">${i+1}</td>
+      <td class="tl">${r.passed?'✅ ':''}${r.student}</td>
+      <td><span class="stg-pill">${r.stage||'—'}</span></td>
+      <td>${r.date||'—'}</td>
+      <td>${r.dur!=null?r.dur:'—'}</td>
+      <td>${r.totalWords||0}</td>
+      <td style="color:#dc2626;font-weight:700">${r.errors||0}</td>
+      <td style="color:#16a34a;font-weight:700">${r.correct||0}</td>
+      <td style="font-weight:900;font-size:1.05rem">${r.rate}</td>
+      <td style="color:#9ca3af">${r.goal||60}</td>
+      <td><span class="lv ${lvlCls(r.rate,r.goal||60)}">${lvlTxt(r.rate,r.goal||60)}</span></td>
+      <td><button class="del-btn" onclick="delRec(${r.id})">✕</button></td>
+    </tr>`).join('');
+
+  return `
+  <div class="gsec">
+    <div class="gsec-hd">
+      <div class="gsec-name">👥 ${gName}
+        <span class="gsec-sub">${recs.length} جلسة</span>
+      </div>
+      <div class="gsec-info">
+        <span>متوسط: <strong>${avg} ك/د</strong></span>
+        <span class="bdg-pass">✅ ${passed} بلغوا الهدف</span>
+      </div>
+      <div class="gsec-acts">
+        <button class="btn-prn"   onclick="printGrp('${gid}')">🖨️ طباعة</button>
+        <button class="btn-del-g" onclick="delGroup('${gid}')">🗑️ حذف</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="rtbl">
+        <thead><tr>
+          <th style="width:30px">#</th>
+          <th class="tl">اسم المتعلم</th>
+          <th>المرحلة</th>
+          <th>التاريخ</th>
+          <th>المدة<br><small>(د)</small></th>
+          <th>إجمالي<br><small>الكلمات</small></th>
+          <th>أخطاء</th>
+          <th>صحيحة</th>
+          <th>المعدل<br><small>(ك/د)</small></th>
+          <th>الهدف</th>
+          <th>المستوى</th>
+          <th style="width:30px"></th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="gsec-ft">
+      <span>متوسط المعدل: <strong>${avg} ك/د</strong> &nbsp;|&nbsp; الهدف: <strong>${goal} ك/د</strong></span>
+      <span>بلغوا الهدف: <strong style="color:#16a34a">${passed}</strong> من ${recs.length}</span>
+    </div>
+  </div>`;
+}
+
+// ── DELETE ──
+function delRec(id){
+  if(!confirm('حذف هذا السجل نهائياً؟')) return;
+  records=records.filter(r=>r.id!==id);
+  persistData(); renderGrpTabs(); renderTable(); updateBkInfo();
+}
+function delGroup(gid){
+  const g=groups.find(g=>g.id===gid);
+  if(!confirm('حذف فوج "'+((g||{}).name||'')+'" وجميع سجلاته؟')) return;
+  records=records.filter(r=>r.groupId!==gid);
+  groups=groups.filter(g=>g.id!==gid);
+  if(activeGrp===gid) activeGrp='__all__';
+  persistData(); renderGrpTabs(); renderTable(); updateBkInfo();
+}
+function clearAll(){
+  if(!records.length){ toast('لا توجد سجلات ⚠️','var(--amber)'); return; }
+  if(!confirm('مسح جميع النتائج نهائياً؟ لا يمكن التراجع.')) return;
+  records=[]; groups=[];
+  activeGrp='__all__';
+  persistData(); renderGrpTabs(); renderTable(); updateBkInfo();
+}
+
+// ══════════════════════════════════════
+// PRINT
+// ══════════════════════════════════════
+function printAll(){ doPrint(records, 'جميع الأفواج'); }
+function printGrp(gid){ doPrint(records.filter(r=>r.groupId===gid), grpName(gid)); }
+
+function doPrint(recs, label){
+  if(!recs.length){ toast('لا توجد سجلات ⚠️','var(--amber)'); return; }
+  const map={};
+  recs.forEach(r=>{
+    const gid=r.groupId||'__none__';
+    if(!map[gid]) map[gid]={name:grpName(gid),recs:[]};
+    map[gid].recs.push(r);
+  });
+  const date=new Date().toLocaleDateString('ar-MA');
+  let body='';
+  Object.entries(map).forEach(([gid,g],gi)=>{
+    const goal=g.recs[0].goal||60;
+    const rates=g.recs.map(r=>r.rate);
+    const avg=(rates.reduce((a,b)=>a+b,0)/rates.length).toFixed(2);
+    const passed=g.recs.filter(r=>r.passed).length;
+    const rows=g.recs.map((r,i)=>{
+      const c=r.rate>=goal?'#16a34a':r.rate>=goal*.85?'#2563eb':r.rate>=goal*.7?'#d97706':'#dc2626';
+      const t=r.rate>=goal?'بلغ الهدف':r.rate>=goal*.85?'قريب جدًا':r.rate>=goal*.7?'يحتاج تحسين':'يحتاج دعمًا';
+      return `<tr style="background:${i%2?'#f9fafb':'white'}">
+        <td style="text-align:center;color:#9ca3af;border:1px solid #dde3ec">${i+1}</td>
+        <td style="font-weight:${r.passed?800:600};color:${r.passed?'#16a34a':'inherit'};border:1px solid #dde3ec">${r.passed?'✅ ':''}${r.student}</td>
+        <td style="text-align:center;border:1px solid #dde3ec">${r.stage||'—'}</td>
+        <td style="text-align:center;border:1px solid #dde3ec">${r.date||'—'}</td>
+        <td style="text-align:center;border:1px solid #dde3ec">${r.dur!=null?r.dur:'—'}</td>
+        <td style="text-align:center;border:1px solid #dde3ec">${r.totalWords||0}</td>
+        <td style="text-align:center;color:#dc2626;font-weight:700;border:1px solid #dde3ec">${r.errors||0}</td>
+        <td style="text-align:center;color:#16a34a;font-weight:700;border:1px solid #dde3ec">${r.correct||0}</td>
+        <td style="text-align:center;font-weight:900;color:${c};border:1px solid #dde3ec">${r.rate}</td>
+        <td style="text-align:center;color:#9ca3af;border:1px solid #dde3ec">${goal}</td>
+        <td style="text-align:center;color:${c};font-weight:700;border:1px solid #dde3ec">${t}</td>
+      </tr>`;
+    }).join('');
+    body+=`<div class="${gi>0?'pg-break':''}">
+      <table style="width:100%;border-collapse:collapse;margin-bottom:10px">
+        <tr>
+          <td style="width:15%;text-align:center">
+            <div style="width:48px;height:48px;border:2px solid #2a9d8f;border-radius:50%;margin:auto;
+              display:flex;align-items:center;justify-content:center;font-size:8px;color:#2a9d8f;
+              text-align:center;line-height:1.3;font-weight:700">المملكة<br>المغربية</div>
+          </td>
+          <td style="text-align:center">
+            <div style="font-size:13px;font-weight:800;color:#1a2236">المملكة المغربية — وزارة التربية الوطنية والتعليم الأولي والرياضة</div>
+            <div style="font-size:11px;color:#444;margin-top:2px">أكاديمية جهة مراكش آسفي — مديرية إقليم اليوسفية</div>
+            <div style="font-size:11px;color:#444;margin-top:1px">مدرسة: <strong>طه حسين</strong> &nbsp;|&nbsp; الأستاذ: <strong>عبد اللطيف بلكاني</strong></div>
+          </td>
+          <td style="width:15%;text-align:center;font-size:10px;color:#6b7a99">${date}</td>
+        </tr>
+      </table>
+      <div style="border-top:3px solid #2a9d8f;border-bottom:1.5px solid #2a9d8f;padding:6px 0;text-align:center;margin-bottom:10px">
+        <div style="font-size:15px;font-weight:900;color:#2a9d8f">سجل الطلاقة القرائية</div>
+        <div style="font-size:11px;color:#555;margin-top:2px">الهدف: قراءة <strong>${goal}</strong> كلمة صحيحة في الدقيقة</div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;background:#e8f7f5;border:1px solid #b2deda;margin-bottom:10px;font-size:11px">
+        <tr>
+          <td style="padding:4px 10px;border:1px solid #b2deda"><strong>الفوج:</strong> ${g.name}</td>
+          <td style="padding:4px 10px;border:1px solid #b2deda;text-align:center"><strong>الجلسات:</strong> ${g.recs.length}</td>
+          <td style="padding:4px 10px;border:1px solid #b2deda;text-align:center"><strong>متوسط:</strong> <span style="color:#2a9d8f;font-weight:900">${avg} ك/د</span></td>
+          <td style="padding:4px 10px;border:1px solid #b2deda;text-align:center"><strong>بلغوا الهدف:</strong> <span style="color:#16a34a;font-weight:900">${passed}</span></td>
+        </tr>
+      </table>
+      <table style="width:100%;border-collapse:collapse;font-size:11px;direction:rtl">
+        <thead><tr style="background:#eff4ff">
+          <th style="padding:6px 7px;border:1px solid #c8d8f0;text-align:center">#</th>
+          <th style="padding:6px 7px;border:1px solid #c8d8f0;text-align:right">اسم المتعلم</th>
+          <th style="padding:6px 7px;border:1px solid #c8d8f0;text-align:center">المرحلة</th>
+          <th style="padding:6px 7px;border:1px solid #c8d8f0;text-align:center">التاريخ</th>
+          <th style="padding:6px 7px;border:1px solid #c8d8f0;text-align:center">المدة(د)</th>
+          <th style="padding:6px 7px;border:1px solid #c8d8f0;text-align:center">إجمالي</th>
+          <th style="padding:6px 7px;border:1px solid #c8d8f0;text-align:center">أخطاء</th>
+          <th style="padding:6px 7px;border:1px solid #c8d8f0;text-align:center">صحيحة</th>
+          <th style="padding:6px 7px;border:1px solid #c8d8f0;text-align:center">المعدل(ك/د)</th>
+          <th style="padding:6px 7px;border:1px solid #c8d8f0;text-align:center">الهدف</th>
+          <th style="padding:6px 7px;border:1px solid #c8d8f0;text-align:center">المستوى</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div style="margin-top:7px;font-size:10px;color:#6b7a99;display:flex;justify-content:space-between;
+        border-top:1px solid #dde3ec;padding-top:5px;flex-wrap:wrap">
+        <span>المعدل: <strong>${avg} ك/د</strong></span>
+        <span>بلغ الهدف: ${passed} | يحتاج تحسين: ${g.recs.filter(r=>r.rate<goal&&r.rate>=goal*.7).length} | يحتاج دعمًا: ${g.recs.filter(r=>r.rate<goal*.7).length}</span>
+      </div>
+      <table style="width:100%;margin-top:20px;font-size:10px;text-align:center">
+        <tr>
+          <td>توقيع الأستاذ(ة)<br><br><br>___________</td>
+          <td>توقيع المدير(ة)<br><br><br>___________</td>
+          <td>توقيع ولي الأمر<br><br><br>___________</td>
+        </tr>
+      </table>
+    </div>`;
+  });
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8">
+  <title>سجل الطلاقة</title>
+  <style>body{font-family:Arial,Tahoma,sans-serif;padding:18px;color:#1a2236;direction:rtl;font-size:12.5px}
+  .pg-break{page-break-before:always;padding-top:14px}
+  @media print{.np{display:none}body{padding:8px}}</style></head><body>
+  <div class="np" style="margin-bottom:12px">
+    <button onclick="window.print()" style="padding:7px 18px;background:#2a9d8f;color:white;border:none;border-radius:7px;cursor:pointer;font-size:13px">🖨️ طباعة</button>
+  </div>${body}</body></html>`);
+  win.document.close();
+}
+
+// ══════════════════════════════════════
+// EXPORT EXCEL
+// ══════════════════════════════════════
+function exportXLS(){
+  if(!records.length){ toast('لا توجد بيانات ⚠️','var(--amber)'); return; }
+  const wb=XLSX.utils.book_new();
+  const hdr=['#','الاسم','الفوج','المرحلة','التاريخ','المدة(د)','إجمالي','أخطاء','صحيحة','المعدل(ك/د)','الهدف','المستوى'];
+  const rows=records.map((r,i)=>[
+    i+1, r.student, grpName(r.groupId||'__none__'), r.stage||'', r.date||'',
+    r.dur, r.totalWords||0, r.errors||0, r.correct||0, r.rate, r.goal||60, lvlTxt(r.rate,r.goal||60)
+  ]);
+  const ws=XLSX.utils.aoa_to_sheet([hdr,...rows]);
+  ws['!cols']=[4,24,14,10,12,8,8,8,8,10,8,14].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,ws,'سجل الطلاقة');
+  XLSX.writeFile(wb,'سجل_الطلاقة.xlsx');
+  toast('📊 تم تصدير Excel بنجاح');
+}
+
+// ══════════════════════════════════════
+// EXCEL IMPORT — لائحة المتعلمين
+// ══════════════════════════════════════
+let importedNames = [];
+
+function loadExcel(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  event.target.value = '';
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const wb  = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+      const ws  = wb.Sheets[wb.SheetNames[0]];
+
+      // اسم الفوج من الخانة I9
+      const i9  = ws['I9'];
+      const grpLabel = (i9 && i9.v != null) ? String(i9.v).trim() : '';
+
+      // الأسماء من العمود D بدءاً من السطر 18
+      const names = [];
+      for(let r=18; r<=2000; r++){
+        const cell = ws['D'+r];
+        if(!cell) continue;
+        const v = String(cell.v||'').trim();
+        if(v.length > 1) names.push(v);
+      }
+      if(!names.length){ toast('لم يُعثر على أسماء في العمود D من السطر 18 ⚠️','var(--amber)'); return; }
+
+      importedNames = names;
+
+      // ضبط اسم الفوج أو إنشاؤه
+      const gName = grpLabel || (document.getElementById('eval-group').value.trim()) || 'عام';
+      if(grpLabel) document.getElementById('eval-group').value = grpLabel;
+
+      let grp = groups.find(g => g.name === gName);
+      if(!grp){
+        grp = {id:'g_'+Date.now(), name:gName, names:[]};
+        groups.push(grp);
+      }
+      // حفظ الأسماء داخل الفوج
+      grp.names = names;
+      rebuildGrpDl();
+
+      // إظهار الشارة
+      const badge = document.getElementById('excel-badge');
+      badge.textContent = gName + ' — ' + names.length + ' متعلم';
+      badge.style.display = 'inline-block';
+
+      // بناء شبكة الأسماء
+      buildNameGrid();
+      updateAllBadges();
+      persistData();
+      toast('✅ تم تحميل وحفظ ' + names.length + ' اسم — ' + gName);
+    } catch(err){
+      console.error(err);
+      toast('خطأ في قراءة الملف ⚠️','var(--red)');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function buildNameGrid(){
+  const grid  = document.getElementById('name-grid');
+  const stats = document.getElementById('grid-stats');
+  if(!grid) return;
+  grid.style.display = 'flex';
+  stats.style.display = 'block';
+
+  const doneNames = new Set(records.map(r=>r.student));
+  const current   = document.getElementById('student-name').value.trim();
+
+  grid.innerHTML = importedNames.map(name => {
+    const done = doneNames.has(name);
+    const sel  = name === current;
+    let cls = 'name-chip';
+    if(done) cls += ' done';
+    if(sel)  cls += ' selected';
+    return `<span class="${cls}" onclick="pickName('${name.replace(/'/g,"\'")}',this)">${done?'✅ ':''}${name}</span>`;
+  }).join('');
+
+  const done = importedNames.filter(n=>doneNames.has(n)).length;
+  stats.innerHTML = `✅ مُقيَّمون: <strong style="color:var(--teal)">${done}</strong> &nbsp;|&nbsp; ⏳ متبقون: <strong style="color:var(--amber)">${importedNames.length-done}</strong> &nbsp;|&nbsp; المجموع: <strong>${importedNames.length}</strong>`;
+}
+
+function pickName(name, chip){
+  document.getElementById('student-name').value = name;
+  document.querySelectorAll('.name-chip').forEach(c=>c.classList.remove('selected'));
+  chip.classList.add('selected');
+}
+
+// ══════════════════════════════════════
+// استيراد البيانات من نسخة قديمة
+// ══════════════════════════════════════
+function importFromOldFile(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  event.target.value = '';
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const html = e.target.result;
+
+      // محاولة قراءة app-data (النسخ الجديدة)
+      let imported = null;
+      const appDataMatch = html.match(/<script[^>]+id="app-data"[^>]*>([\s\S]*?)<\/script>/);
+      if(appDataMatch){
+        try{ imported = JSON.parse(appDataMatch[1]); }catch(e){}
+      }
+
+      // محاولة قراءة _EMBEDDED (النسخ القديمة)
+      if(!imported){
+        const embMatch = html.match(/const _EMBEDDED = (\{[\s\S]*?\});/);
+        if(embMatch){
+          try{ imported = JSON.parse(embMatch[1]); }catch(e){}
+        }
+      }
+
+      if(!imported){ toast('⚠️ لم يُعثر على بيانات في هذا الملف','var(--red)'); return; }
+
+      const impRecords = imported.records || [];
+      const impGroups  = imported.groups  || [];
+
+      if(!impRecords.length && !impGroups.length){
+        toast('الملف القديم لا يحتوي على بيانات','var(--amber)'); return;
+      }
+
+      // دمج السجلات — تجنب التكرار بالـ id
+      const existingIds = new Set(records.map(r=>r.id));
+      let added = 0;
+      impRecords.forEach(r=>{
+        if(!existingIds.has(r.id)){ records.push(r); added++; }
+      });
+
+      // دمج الأفواج — تجنب التكرار بالاسم
+      const existingGrpNames = new Set(groups.map(g=>g.name));
+      impGroups.forEach(g=>{
+        if(!existingGrpNames.has(g.name)){ groups.push(g); }
+        else{
+          // دمج الأسماء إن وُجدت
+          const existing = groups.find(eg=>eg.name===g.name);
+          if(existing && g.names && g.names.length && !existing.names){
+            existing.names = g.names;
+          }
+        }
+      });
+
+      rebuildGrpDl();
+      persistData();
+      renderGrpTabs();
+      renderTable();
+      updateBkInfo();
+      toast('✅ تم استيراد '+added+' سجل من الملف القديم');
+    } catch(err){
+      console.error(err);
+      toast('⚠️ خطأ في قراءة الملف','var(--red)');
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+</script>
+</body>
+</html>
